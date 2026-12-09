@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#eeeef2" />
+  <title>Venom Button Animation | @coding.stella</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <div class="burst-ring" id="ring1" aria-hidden="true"></div>
+  <div class="burst-ring r2" id="ring2" aria-hidden="true"></div>
+  <div class="burst-ring r3" id="ring3" aria-hidden="true"></div>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <button class="venom" id="venom" aria-label="Venom Button">
+    <span class="label" id="label">Venom Button</span>
+    <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="#f4f4f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="eyes" aria-hidden="true"><svg viewBox="0 0 304 88" preserveAspectRatio="none"><path d="M140 38 L118 26 L88 15 L52 10 L64 24 L54 28 L72 32 L64 40 L86 38 L94 46 L108 38 L124 42 Z" fill="#f7f7fa"/><path d="M164 38 L186 26 L216 15 L252 10 L240 24 L250 28 L232 32 L240 40 L218 38 L210 46 L196 38 L180 42 Z" fill="#f7f7fa"/></svg></span>
+    <span class="grin" aria-hidden="true"><svg viewBox="0 0 304 88" preserveAspectRatio="none"><path fill="#f7f7fa" d="M48 45 L59 47 L53 57 Z M256 45 L245 47 L251 57 Z M58 47 L71 48 L64 66 Z M74 49 L87 50 L80 68 Z M90 50 L103 51 L96 70 Z M106 51 L119 52 L112 71 Z M122 52 L135 52 L128 72 Z M138 52 L151 53 L144 72 Z M154 53 L167 52 L160 72 Z M170 52 L183 52 L176 72 Z M186 52 L199 51 L192 71 Z M202 51 L215 50 L208 70 Z M218 50 L231 49 L224 68 Z M234 48 L247 47 L240 66 Z M66 77 L78 78 L72 66 Z M82 79 L94 80 L88 68 Z M98 80 L110 81 L104 70 Z M114 82 L126 82 L120 71 Z M130 83 L142 83 L136 72 Z M146 83 L158 83 L152 72 Z M162 83 L174 83 L168 72 Z M178 82 L190 82 L184 71 Z M194 81 L206 80 L200 70 Z M210 80 L222 79 L216 68 Z M226 78 L238 77 L232 66 Z"/></svg></span>
+  </button>
+  <p class="hint" aria-hidden="true"><span class="hint-dot"></span><span id="hintText">Move closer — it senses you</span></p>
+  <svg id="cursor" viewBox="0 0 22 28" aria-hidden="true"><path d="M3 1.5 L3 22 L8.2 16.8 L11.6 25.4 L15.2 23.9 L11.8 15.6 L19 15.6 Z" fill="#111116" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+
+  <script src="script.js"></script>
+</body>
+</html>

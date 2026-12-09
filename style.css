@@ -1,0 +1,165 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --lean-x: 0px; --lean-y: 0px; --glow: 0; --breath: 0; --eye: 0; --eye-x: 0px; --grin: 0; }
+html, body { height: 100%; }
+body {
+  display: grid; place-items: center; overflow: hidden;
+  background:
+    radial-gradient(58% 46% at 50% 46%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 70%),
+    radial-gradient(130% 100% at 50% 38%, #f8f8fa 0%, #eeeef2 52%, #dcdce4 100%);
+  touch-action: none; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: "Exo 2", "Segoe UI", system-ui, sans-serif;
+}
+/* Faint dot field + vignette: gives the pale stage depth so the black
+   body reads as an object sitting in space, not a sticker on a page. */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(17,17,24,.16) 1px, transparent 1.5px);
+  background-size: 26px 26px; background-position: center;
+  -webkit-mask-image: radial-gradient(62% 54% at 50% 48%, #000 0%, transparent 78%);
+          mask-image: radial-gradient(62% 54% at 50% 48%, #000 0%, transparent 78%);
+  opacity: .38;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 4;
+  background: radial-gradient(120% 90% at 50% 46%, transparent 58%, rgba(22,22,34,.12) 100%);
+}
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+/* Soft contact shadow that follows the lean, so the button feels grounded
+   even while the goo body stretches away from its resting spot. */
+.ambient {
+  position: fixed; left: 50%; top: 50%; z-index: 0; pointer-events: none;
+  width: min(310px, 82vw); height: 52px; border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(10,10,18,.30), rgba(10,10,18,0) 70%);
+  filter: blur(14px);
+  transform: translate(calc(-50% + var(--lean-x) * .55), calc(30px + var(--lean-y) * .35))
+             scaleX(calc(1 + var(--glow) * .12 + var(--breath) * .018));
+  opacity: calc(.72 + var(--glow) * .28);
+}
+.venom {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: center; gap: 15px;
+  width: min(304px, 86vw); height: 88px; padding: 0 30px;
+  border: none; border-radius: 44px;
+  background: transparent; cursor: pointer; outline: none;
+  touch-action: none; -webkit-touch-callout: none;
+}
+.venom:focus-visible { box-shadow: 0 0 0 3px #f8f8fa, 0 0 0 6px #111116, 0 18px 34px -14px rgba(10,10,18,.45); }
+.label {
+  display: inline-block; color: #f4f4f7; text-transform: uppercase;
+  font: 800 24px/1 "Exo 2", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.07em; white-space: nowrap;
+  text-shadow: 0 1px 1px rgba(0,0,0,.9), 0 0 14px rgba(255,255,255,.10);
+  pointer-events: none; will-change: transform;
+  /* The label sinks back while the idle eyes are open, so the face
+     takes over the pill for those few seconds. */
+  opacity: calc(1 - max(var(--eye), var(--grin)) * .86);
+  transition: letter-spacing .45s cubic-bezier(.22,1,.36,1);
+}
+body[data-state="grabbed"] .label { letter-spacing: 0.11em; }
+/* Chevron chip: a quiet affordance that this pill is pressable, and a
+   second moving part that reacts when the symbiote grabs hold. */
+.chev {
+  flex: none; display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.20); background: rgba(255,255,255,.07);
+  pointer-events: none;
+  opacity: calc(1 - max(var(--eye), var(--grin)) * .9);
+  transition: transform .45s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease;
+}
+.chev svg { width: 17px; height: 17px; }
+body[data-state="sensing"] .chev { background: rgba(255,255,255,.13); transform: translateX(2px); }
+body[data-state="grabbed"] .chev {
+  background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.34);
+  transform: translateX(4px) rotate(-9deg);
+}
+/* Idle eyes: jagged white Venom patches that surface for a few seconds
+   while the button is left alone, then sink back into the goo. Driven
+   per-frame by --eye (0 shut .. 1 open) from the animation loop, so
+   they close the moment the cursor comes near. */
+.eyes {
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: var(--eye);
+  transform: translateX(var(--eye-x)) scaleY(calc(.05 + var(--eye) * .95));
+  transform-origin: 50% 32%;
+  filter: drop-shadow(0 0 10px rgba(255,255,255,.28));
+}
+.eyes svg { display: block; width: 100%; height: 100%; }
+/* Idle grin: a small row of sharp white teeth under the eyes, opening a
+   beat after they do and slowly widening while it holds. The dark gaps
+   between the teeth are the mouth, merging into the black body. Driven
+   per-frame by --grin, so it shuts with the eyes when you come near. */
+.grin {
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: var(--grin);
+  transform: translateX(var(--eye-x))
+             scale(calc(.28 + var(--grin) * .24), calc(.08 + var(--grin) * .42));
+  transform-origin: 50% 62%;
+  filter: drop-shadow(0 0 9px rgba(255,255,255,.24));
+}
+.grin svg { display: block; width: 100%; height: 100%; }
+/* Hint pill: teaches the interaction in one line and narrates the state
+   (sensing / grabbed / let go) so the animation always makes sense. */
+.hint {
+  position: fixed; left: 50%; z-index: 5; pointer-events: none;
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 26px);
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 9px;
+  max-width: calc(100vw - 40px); padding: 10px 17px; border-radius: 999px;
+  background: rgba(255,255,255,.62); border: 1px solid rgba(17,17,24,.09);
+  box-shadow: 0 10px 26px -14px rgba(17,17,28,.35);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: #3d3d48; font-size: 13.5px; font-weight: 700; letter-spacing: .02em;
+  white-space: nowrap;
+}
+.hint-dot {
+  flex: none; width: 7px; height: 7px; border-radius: 50%; background: #17171f;
+  transition: transform .3s ease;
+}
+body[data-state="sensing"] .hint-dot { animation: hint-pulse 1s ease-in-out infinite; }
+body[data-state="grabbed"] .hint-dot { transform: scale(1.55); }
+@keyframes hint-pulse { 50% { transform: scale(1.7); opacity: .45; } }
+
+/* Click splash shockwaves: pill-shaped like the body they leave, so the
+   wave reads as the button's own outline rolling outward, not a generic
+   circle. Fired from the pill centre, stretched more vertically as they
+   grow because the body is far wider than it is tall. */
+.burst-ring {
+  position: fixed; left: 50%; top: 50%; z-index: 3; pointer-events: none;
+  width: min(304px, 86vw); height: 88px; border-radius: 999px; opacity: 0;
+  border: 2px solid rgba(24,24,36,.38);
+  transform: translate(-50%, -50%) scale(.94, .9);
+}
+.burst-ring.r2 { border-width: 1.5px; border-color: rgba(24,24,36,.26); }
+.burst-ring.r3 { border-width: 1px; border-color: rgba(24,24,36,.17); }
+#cursor { z-index: 10; }
+@media (max-width: 420px) {
+  .venom { height: 82px; gap: 12px; padding: 0 24px; }
+  .label { font-size: 21px; }
+  .chev { width: 32px; height: 32px; }
+  .burst-ring { height: 82px; }
+  .hint { font-size: 12.5px; padding: 9px 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .label, .chev, .hint-dot { transition: none; }
+  body[data-state="sensing"] .hint-dot { animation: none; }
+}
+/* DOM cursor: dark arrow with a white edge, readable on the pale page AND
+   on the black body. Moved straight from pointer events, so it never waits
+   on the shader. Native cursor hides only once this one is on screen. */
+#cursor {
+  position: fixed; left: 0; top: 0; width: 22px; height: 28px;
+  z-index: 6; pointer-events: none; opacity: 0; will-change: transform;
+  transform-origin: 3px 1.5px;
+  filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.4));
+}
+#cursor.on { opacity: 1; }
+@media (pointer: fine) {
+  html.custom-cursor, html.custom-cursor * { cursor: none !important; }
+}
+@media (pointer: coarse) { #cursor { display: none; } }
+html.no-gl .venom {
+  background: radial-gradient(120% 90% at 20% 10%, #3a3a3f, #0a0a0c 55%);
+  box-shadow: 0 14px 28px -10px rgba(0,0,0,.5);
+}
